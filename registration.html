@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Registration Form</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        
+        .form-container {
+            background: #fff;
+            border-radius: 10px;
+            padding: 35px 40px;
+            width: 450px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95em;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .form-group input[readonly] {
+            background: #f0f0f0;
+            color: #555;
+            cursor: not-allowed;
+        }
+        
+        .error-msg {
+            font-size: 0.85em;
+            margin-top: 4px;
+            min-height: 18px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+        
+        #btnSubmit {
+            flex: 1;
+            background: #3498db;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        #btnSubmit:hover:not(:disabled) {
+            background: #2980b9;
+        }
+        
+        #btnSubmit:disabled {
+            background: #95c7e8;
+            cursor: not-allowed;
+        }
+        
+        #btnReset {
+            flex: 1;
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        #btnReset:hover {
+            background: #c0392b;
+        }
+        
+        #successMsg {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1em;
+            font-weight: 600;
+            min-height: 24px;
+        }
+        
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #3498db;
+            text-decoration: none;
+            font-size: 0.95em;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="form-container">
+        <h2>Event Registration Form</h2>
+
+        <form id="registrationForm" autocomplete="off">
+
+            <div class="form-group">
+                <label for="participantName">Participant Name</label>
+                <input type="text" id="participantName" placeholder="Enter your full name">
+                <div class="error-msg" id="nameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="text" id="email" placeholder="Enter your email">
+                <div class="error-msg" id="emailError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="eventName">Event Name</label>
+                <input type="text" id="eventName" readonly placeholder="Event name (auto-filled)">
+                <div class="error-msg" id="eventError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="mobile">Mobile Number</label>
+                <input type="text" id="mobile" placeholder="Enter 10-digit mobile number">
+                <div class="error-msg" id="mobileError"></div>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" id="btnSubmit">Submit</button>
+                <button type="button" id="btnReset">Reset</button>
+            </div>
+
+            <div id="successMsg"></div>
+        </form>
+
+        <a href="events.html" class="back-link">&larr; Back to Events</a>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+
+            // --- Read the event name from the URL query parameter ---
+            function getQueryParam(param) {
+                var urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get(param);
+            }
+
+            // Auto-fill the Event Name field using val() and set readonly via attr()
+            var eventFromURL = getQueryParam("event");
+            if (eventFromURL) {
+                $("#eventName").val(eventFromURL);
+                $("#eventName").attr("readonly", true);
+            }
+
+            // --- Submit Button Click ---
+            $("#btnSubmit").click(function() {
+
+                // Clear previous error messages and styles
+                $(".error-msg").text("").css("color", "");
+                $("input").css("border-color", "#ddd");
+                $("#successMsg").text("");
+
+                var isValid = true;
+
+                // Retrieve values using val()
+                var name = $("#participantName").val().trim();
+                var email = $("#email").val().trim();
+                var eventName = $("#eventName").val().trim();
+                var mobile = $("#mobile").val().trim();
+
+                // Validate Participant Name
+                if (name === "") {
+                    $("#nameError").text("Participant Name is required.").css("color", "red");
+                    $("#participantName").css("border-color", "red");
+                    isValid = false;
+                }
+
+                // Validate Email format
+                if (email === "") {
+                    $("#emailError").text("Email is required.").css("color", "red");
+                    $("#email").css("border-color", "red");
+                    isValid = false;
+                } else {
+                    var emailRegex = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+                    if (!emailRegex.test(email)) {
+                        $("#emailError").text("Please enter a valid email address.").css("color", "red");
+                        $("#email").css("border-color", "red");
+                        isValid = false;
+                    }
+                }
+
+                // Validate Event Name
+                if (eventName === "") {
+                    $("#eventError").text("Event Name is required.").css("color", "red");
+                    $("#eventName").css("border-color", "red");
+                    isValid = false;
+                }
+
+                // Validate Mobile Number (digits only, minimum 10 digits)
+                if (mobile === "") {
+                    $("#mobileError").text("Mobile Number is required.").css("color", "red");
+                    $("#mobile").css("border-color", "red");
+                    isValid = false;
+                } else {
+                    var mobileRegex = /^\d{10,}$/;
+                    if (!mobileRegex.test(mobile)) {
+                        $("#mobileError").text("Mobile must contain only digits (minimum 10).").css("color", "red");
+                        $("#mobile").css("border-color", "red");
+                        isValid = false;
+                    }
+                }
+
+                // If all validations pass
+                if (isValid) {
+                    // Display success message in green using css()
+                    $("#successMsg")
+                        .text("Registration Successful for " + name)
+                        .css("color", "green");
+
+                    // Disable the Submit button using prop() and change its text
+                    $("#btnSubmit").prop("disabled", true).text("Registered");
+                }
+            });
+
+            // --- Reset Button Click ---
+            $("#btnReset").click(function() {
+
+                // Clear all editable input fields using val()
+                $("#participantName").val("");
+                $("#email").val("");
+                $("#mobile").val("");
+
+                // Re-fill event name from URL if available (keep readonly field intact)
+                if (eventFromURL) {
+                    $("#eventName").val(eventFromURL);
+                } else {
+                    $("#eventName").val("");
+                }
+
+                // Remove all error messages using text()
+                $(".error-msg").text("");
+
+                // Reset border colors using css()
+                $("input").css("border-color", "#ddd");
+
+                // Remove success message
+                $("#successMsg").text("");
+
+                // Re-enable the Submit button using prop() and restore its text
+                $("#btnSubmit").prop("disabled", false).text("Submit");
+            });
+
+        });
+    </script>
+
+</body>
+
+</html>

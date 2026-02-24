@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Management System</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .events-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            justify-content: center;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        .event {
+            background: #fff;
+            border-radius: 10px;
+            padding: 25px;
+            width: 320px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s ease;
+        }
+        
+        .event h3 {
+            font-size: 1.3em;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            padding: 5px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .event p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+        
+        .event-details {
+            display: none;
+            background: #f9f9f9;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .event-details p {
+            margin-bottom: 8px;
+            color: #555;
+        }
+        
+        .btn-show-details {
+            background: #3498db;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: background 0.3s;
+        }
+        
+        .btn-show-details:hover {
+            background: #2980b9;
+        }
+        
+        .btn-register {
+            background: #27ae60;
+            color: #fff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .btn-register:hover {
+            background: #219a52;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Event Management System</h1>
+
+    <div class="events-container">
+
+        <!-- Event 1 -->
+        <div class="event">
+            <h3>Tech Innovation Summit 2026</h3>
+            <p><strong>Date:</strong> March 15, 2026</p>
+            <div class="event-details">
+                <p><strong>Venue:</strong> Grand Convention Center, Hall A</p>
+                <p><strong>Time:</strong> 9:00 AM - 5:00 PM</p>
+                <p><strong>Description:</strong> Explore the latest breakthroughs in AI, blockchain, and cloud computing with industry leaders.</p>
+                <p><strong>Speaker:</strong> Dr. Sarah Mitchell</p>
+                <button class="btn-register">Register</button>
+            </div>
+            <button class="btn-show-details">Show Details</button>
+        </div>
+
+        <!-- Event 2 -->
+        <div class="event">
+            <h3>Creative Design Workshop</h3>
+            <p><strong>Date:</strong> April 10, 2026</p>
+            <div class="event-details">
+                <p><strong>Venue:</strong> City Art Studio, Room 204</p>
+                <p><strong>Time:</strong> 10:00 AM - 3:00 PM</p>
+                <p><strong>Description:</strong> A hands-on workshop covering UI/UX design principles, Figma, and responsive web design techniques.</p>
+                <p><strong>Speaker:</strong> Emily Rodriguez</p>
+                <button class="btn-register">Register</button>
+            </div>
+            <button class="btn-show-details">Show Details</button>
+        </div>
+
+        <!-- Event 3 -->
+        <div class="event">
+            <h3>Startup Pitch Night</h3>
+            <p><strong>Date:</strong> May 5, 2026</p>
+            <div class="event-details">
+                <p><strong>Venue:</strong> Innovation Hub, Main Auditorium</p>
+                <p><strong>Time:</strong> 6:00 PM - 9:00 PM</p>
+                <p><strong>Description:</strong> Watch aspiring entrepreneurs pitch their ideas to a panel of venture capitalists and angel investors.</p>
+                <p><strong>Speaker:</strong> Michael Chen</p>
+                <button class="btn-register">Register</button>
+            </div>
+            <button class="btn-show-details">Show Details</button>
+        </div>
+
+    </div>
+
+    <script>
+        $(document).ready(function() {
+
+            // --- Show/Hide Details Button ---
+            $(".btn-show-details").click(function() {
+
+                // Reference to the clicked button
+                var $button = $(this);
+
+                // Traverse to the parent .event div
+                var $eventDiv = $button.closest(".event");
+
+                // Find the hidden details section using traversing
+                var $details = $eventDiv.find(".event-details");
+
+                // slideToggle() effect to show/hide details
+                $details.slideToggle(400);
+
+                // Toggle button text between "Show Details" and "Hide Details"
+                if ($button.text() === "Show Details") {
+                    $button.text("Hide Details");
+                } else {
+                    $button.text("Show Details");
+                }
+
+                // Reset background of all events, then highlight the selected one using css()
+                $(".event").css("background-color", "#fff");
+                $eventDiv.css("background-color", "#eaf6ff");
+
+                // Use traversing methods to access and highlight the <h3> element
+                var $title = $eventDiv.children("h3");
+                $(".event h3").css("background-color", "transparent");
+                $title.css("background-color", "#d4edfc");
+
+                // Retrieve the Event Title using jQuery text() method and display in alert
+                var eventTitle = $title.text();
+                alert("Selected Event: " + eventTitle);
+            });
+
+            // --- Register Button ---
+            $(".btn-register").click(function() {
+
+                // Traverse up to the parent .event div
+                var $eventDiv = $(this).closest(".event");
+
+                // Use traversing (children) to get the <h3> and retrieve its text
+                var eventTitle = $eventDiv.children("h3").text();
+
+                // Redirect to registration page, passing the event name via URL query parameter
+                window.location.href = "registration.html?event=" + encodeURIComponent(eventTitle);
+            });
+
+        });
+    </script>
+
+</body>
+
+</html>
